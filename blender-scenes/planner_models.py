@@ -1,5 +1,5 @@
-# blender -b --python planner_models.py -- <glass|coins|mountain|trail|climber> <outdir> [frames e.g. 0,12,24 | all]
-# Renders the planner art. glass: 25 frames (8 glasses x 3 steps + empty). coins: 37 (12 coins x 3 + empty).
+# blender -b --python planner_models.py -- <glass|coins|mountain|trail|climber|spheres> <outdir> [frames e.g. 0,12,24 | all]
+# Renders the planner art. glass: 25 frames (8 glasses x 3 steps + empty). coins: 37 (12 coins x 3 + empty). spheres: 8 life-area icons.
 import bpy, sys, math, random
 from mathutils import Vector, noise
 what, out, *rest = sys.argv[sys.argv.index("--") + 1:]
@@ -76,6 +76,12 @@ def alpine(near=14, far=75, path=False):
         at, mx = n.new("ShaderNodeAttribute"), n.new("ShaderNodeMix"); at.attribute_name = "trail"; mx.data_type = "RGBA"
         mx.inputs[7].default_value = (.36, .2, .11, 1); l.new(at.outputs["Fac"], mx.inputs[0]); l.new(rmp.outputs[0], mx.inputs[6]); l.new(mx.outputs[2], b.inputs["Base Color"])
     return m
+def coin(name, gold, h=.185):
+    prof = [(0, .02), (.8, .02), (.84, 0), (.96, 0), (1, .03), (1, h - .03), (.96, h), (.84, h), (.8, h - .035), (0, h - .035)]
+    star = [((.52 if k % 2 == 0 else .22) * math.sin(k * math.pi / 5), (.52 if k % 2 == 0 else .22) * math.cos(k * math.pi / 5)) for k in range(10)]
+    c = lathe(name, prof, gold, 200, .018); sv = [(x, y, h - .04) for x, y in star] + [(x * .86, y * .86, h - .004) for x, y in star] + [(0, 0, h + .012)]
+    s = mesh(name + "Star", sv, [(k, (k + 1) % 10, 10 + (k + 1) % 10, 10 + k) for k in range(10)] + [(10 + k, 10 + (k + 1) % 10, 20) for k in range(10)], gold, False)
+    s.parent = c; return c, s
 frames = lambda n: range(n) if not rest or rest[0] == "all" else [int(x) for x in rest[0].split(",")]
 
 if what == "glass":
@@ -93,14 +99,10 @@ if what == "glass":
 elif what == "coins":
     studio(); camera((0, -8.6, 4.3), (0, 0, 1.08), 72); random.seed(11)
     gold = pbr("Gold", (1, .56, .1), metal=1, rough=.27); h = .185
-    prof = [(0, .02), (.8, .02), (.84, 0), (.96, 0), (1, .03), (1, h - .03), (.96, h), (.84, h), (.8, h - .035), (0, h - .035)]
-    star = [((.52 if k % 2 == 0 else .22) * math.sin(k * math.pi / 5), (.52 if k % 2 == 0 else .22) * math.cos(k * math.pi / 5)) for k in range(10)]
     coins = []
     for i in range(12):
-        c = lathe(f"Coin{i}", prof, gold, 200, .018)
-        sv = [(x, y, h - .04) for x, y in star] + [(x * .86, y * .86, h - .004) for x, y in star] + [(0, 0, h + .012)]
-        s = mesh(f"Star{i}", sv, [(k, (k + 1) % 10, 10 + (k + 1) % 10, 10 + k) for k in range(10)] + [(10 + k, 10 + (k + 1) % 10, 20) for k in range(10)], gold, False)
-        s.parent = c; c.rotation_euler.z = random.uniform(-.5, .5)
+        c, s = coin(f"Coin{i}", gold)
+        c.rotation_euler.z = random.uniform(-.5, .5)
         coins.append((c, s, random.uniform(-.06, .06), random.uniform(-.06, .06)))
     for i in frames(37):
         for k, (c, s, x, y) in enumerate(coins):
@@ -240,4 +242,82 @@ elif what == "climber":
         caps("Pack", [(up(.12, -.27, -.08), up(.44, -.27, -.08), .11, .1), (up(.12, -.27, .08), up(.44, -.27, .08), .11, .1), (up(.16, -.37), up(.27, -.37), .075, .075)] )
         caps("Mat", [(up(.6, -.27, -.2), up(.6, -.27, .2), .075, .075)], 0)
         render(i)
+elif what == "spheres":
+    # 8 icons, 320x320 each, in the order of SPHERES in logic.js: home body mind money work love family rest
+    studio(); bpy.data.objects.remove(bpy.data.objects["Plinth"]); R.resolution_x = R.resolution_y = 320; C.samples = 96
+    camera((0, -8.4, 3.5), (0, 0, 1), 112); rad = math.radians
+    area((1.5, -6, 3), (0, 0, 1), 3, 110, (1, .85, .75))
+    def glow(m, c, k): b = m.node_tree.nodes["Principled BSDF"].inputs; b["Emission Color"].default_value = (*c, 1); b["Emission Strength"].default_value = k; return m
+    orange, cream, dark, navy = pbr("Orange", (1, .24, .025), rough=.38, coat=.5), pbr("Cream", (.86, .74, .6), rough=.6), pbr("Dark", (.045, .045, .085), rough=.35, coat=.4), pbr("Navy", (.05, .16, .42), rough=.4, coat=.4)
+    gold, steel, brown = pbr("Gold", (1, .56, .1), metal=1, rough=.27), pbr("Steel", (.8, .8, .86), metal=1, rough=.22), pbr("Brown", (.3, .1, .035), rough=.45, coat=.3)
+    skin, red, sand, white = pbr("Skin", (.86, .5, .33), rough=.5), pbr("Red", (.95, .03, .06), rough=.2, coat=1), pbr("Sand", (.9, .6, .3), rough=.9), pbr("White", (.9, .88, .86), rough=.45, coat=.3)
+    lamp = glow(pbr("Lamp", (1, .7, .3), rough=.3), (1, .5, .12), 3)
+    def soft(o, bev):
+        o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons)); b = o.modifiers.new("Bevel", "BEVEL"); b.width = bev; b.segments = 5; b.harden_normals = True; return o
+    def prism(outline, y0, y1, m, bev=.03):
+        """Extrude an (x, z) outline along y"""
+        n = len(outline); return soft(mesh("Prism", [(x, y, z) for y in (y0, y1) for x, z in outline], [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(k, k + n, (k + 1) % n + n, (k + 1) % n) for k in range(n)], m, False), bev)
+    def box(w, d, h, at, m, bev=.03, ry=0):
+        o = prism([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)], -d / 2, d / 2, m, bev); o.location = at; o.rotation_euler.y = ry; return o
+    def tube(pts, r, m):
+        c = bpy.data.curves.new("Tube", "CURVE"); c.dimensions = "3D"; c.bevel_depth = r; c.bevel_resolution = 6; c.use_fill_caps = True; c.materials.append(m)
+        sp = c.splines.new("POLY"); sp.points.add(len(pts) - 1)
+        for p, q in zip(sp.points, pts): p.co = (*q, 1)
+        sp.use_smooth = True; return link(bpy.data.objects.new("Tube", c))
+    ball = lambda r, at, m, sq=1: (lambda o: (setattr(o, "location", at), o)[1])(lathe("Ball", [(r * math.sin(a * math.pi / 32), -r * sq * math.cos(a * math.pi / 32)) for a in range(33)], m, 64))
+    def stripes(o, second, n, seg):
+        o.data.materials.append(second); o.data.polygons.foreach_set("material_index", [(i % seg) * n // seg % 2 for i in range(len(o.data.polygons))]); return o
+
+    def home():
+        prism([(-.62, 0), (.62, 0), (.62, .74), (0, 1.3), (-.62, .74)], -.52, .52, cream); t = math.atan2(.56, .62)
+        for sd in (-1, 1): box(1.06, 1.3, .11, (sd * (.46 * math.cos(t) + .055 * math.sin(t)), 0, 1.3 - .46 * math.sin(t) + .055 * math.cos(t)), orange, .035, sd * t)
+        box(.2, .2, .55, (.36, .2, 1.28), brown, .02); box(.27, .27, .08, (.36, .2, 1.57), dark, .02)
+        box(.3, .06, .5, (-.24, -.53, .25), brown, .02); ball(.025, (-.15, -.575, .25), gold)
+        for x, y, w, d in ((.27, -.525, .3, .04), (.625, -.02, .04, .38)): box(w + (.09 if d < .1 else 0), d, .39, (x, y, .43), white, .015); box(w if d < .1 else .06, d + .02 if d < .1 else .3, .3, (x, y, .43), lamp, .01)
+        return 1.66, -28, 0
+    def body():
+        disc = lambda r, w: [(0, -w), (r - .06, -w), (r - .018, -w + .018), (r, -w + .06), (r, w - .06), (r - .018, w - .018), (r - .06, w), (0, w)]
+        for x, r, w, m in ((-.86, .4, .1, dark), (-.62, .6, .13, orange), (.62, .6, .13, orange), (.86, .4, .1, dark), (-1, .13, .06, steel), (1, .13, .06, steel)): o = lathe("Disc", disc(r, w), m); o.location.x = x; o.rotation_euler.y = math.pi / 2
+        o = lathe("Bar", [(0, -.6), (.085, -.6), (.085, -.3), (.105, 0), (.085, .3), (.085, .6), (0, .6)], steel); o.rotation_euler.y = math.pi / 2
+        return 0, 32, -24
+    def mind():
+        bulb = glow(pbr("Bulb", (1, .72, .3), rough=.12, trans=.55, coat=1), (1, .46, .08), .75)
+        lathe("Bulb", [(0, .5), (.25, .5), (.27, .62), (.34, .78), (.5, 1), (.6, 1.2), (.635, 1.4), (.6, 1.62), (.49, 1.81), (.34, 1.94), (.17, 2.01), (0, 2.03)], bulb).modifiers.new("S", "SUBSURF").render_levels = 2
+        lathe("Screw", [(0, .02), (.1, .02), (.15, .1), (.25, .13)] + [(.27 + .022 * math.cos(a * math.pi / 4), .14 + .4 * a / 40) for a in range(41)] + [(.24, .56), (0, .56)], steel)
+        tube([(-.1, 0, .6), (-.17, 0, 1.15), (-.1, 0, 1.36), (-.05, 0, 1.18), (0, 0, 1.38), (.05, 0, 1.18), (.1, 0, 1.36), (.17, 0, 1.15), (.1, 0, .6)], .022, glow(pbr("Wire", (1, .8, .5)), (1, .75, .4), 14))
+        return 2.05, 0, 14
+    def money():
+        for k, (x, y, z) in enumerate([(-.3, .3, 0), (-.27, .28, .125), (-.33, .32, .25), (-.29, .29, .375), (-.31, .31, .5)]): c, _ = coin(f"C{k}", gold); c.scale = (.66,) * 3; c.location = (x, y, z); c.rotation_euler.z = k * 1.3
+        c, _ = coin("Lean", gold); c.scale = (.7,) * 3; c.location = (.34, -.52, .69); c.rotation_euler = (rad(74), 0, rad(16))
+        return 1.4, 0, 0
+    def work():
+        box(1.7, .5, 1.12, (0, 0, .56), brown, .1); box(1.72, .53, .5, (0, 0, .9), orange, .1); box(1.73, .54, .05, (0, 0, .64), dark, .012)
+        tube([(-.32, 0, 1.12), (-.32, 0, 1.26), (-.29, 0, 1.34), (-.21, 0, 1.38), (.21, 0, 1.38), (.29, 0, 1.34), (.32, 0, 1.26), (.32, 0, 1.12)], .055, dark)
+        for x in (-.45, .45): box(.2, .06, .26, (x, -.27, .66), gold, .025); box(.1, .05, .08, (x, -.3, .6), dark, .012)
+        return 1.42, -26, 0
+    def love():
+        P = [(16 * math.sin(t) ** 3 / 17, (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t) + 2.5) / 17) for t in (k * math.pi / 60 for k in range(120))]; v, f = [], []
+        for j in range(33):
+            a = -math.pi / 2 + math.pi * j / 32; q = max(.002, math.cos(a)) ** .8; v += [(x * q, .5 * math.sin(a), z * q) for x, z in P]
+        o = mesh("Heart", v, [(j * 120 + k, j * 120 + (k + 1) % 120, (j + 1) * 120 + (k + 1) % 120, (j + 1) * 120 + k) for j in range(32) for k in range(120)] + [tuple(range(119, -1, -1)), tuple(range(32 * 120, 33 * 120))], red); o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
+        m = o.modifiers.new("Fuse", "REMESH"); m.mode = "VOXEL"; m.voxel_size = .025; m.use_smooth_shade = True; o.modifiers.new("Soft", "SMOOTH").iterations = 45; return 0, -22, 0
+    def family():
+        for x, y, g, coat, hair in ((-.42, .15, 1, navy, dark), (.42, .15, .93, orange, brown), (.02, -.4, .6, pbr("Mint", (.1, .55, .42), rough=.4, coat=.4), brown)):
+            parts = [lathe("Torso", [(0, 0), (.3, 0), (.345, .03), (.355, .1), (.33, .4), (.27, .72), (.19, .9), (.1, .98), (0, 1)], coat), ball(.27, (0, 0, 1.2), skin), ball(.285, (0, .045, 1.245), hair)]
+            parts += [ball(.03, (sd * .095, -.255, 1.2), dark) for sd in (-1, 1)]
+            for o in parts: o.location = [g * q for q in o.location]; o.location.x += x; o.location.y += y; o.scale = (g,) * 3
+        return 1.5, 0, 0
+    def chill():
+        lathe("Sand", [(0, 0), (.98, 0), (1, .03), (.86, .1), (.5, .2), (0, .25)], sand); d = Vector((-.25, 0, 1)).normalized(); foot = Vector((.12, .1, .1))
+        tube([tuple(foot), tuple(foot + d * 1.75)], .035, white); seg = 128
+        o = stripes(lathe("Shade", [(0, .52)] + [(.98 * math.sin(a * math.pi / 40), .5 * math.cos(a * math.pi / 40)) for a in range(1, 19)] + [(.95 * math.sin(a * math.pi / 40), .47 * math.cos(a * math.pi / 40)) for a in range(18, 0, -1)] + [(0, .47)], orange, seg), white, 10, seg)
+        o.location = foot + d * 1.22; o.rotation_euler = d.to_track_quat("Z", "Y").to_euler(); ball(.05, foot + d * 1.77, gold)
+        b = stripes(ball(.2, (.52, -.42, .3), navy), white, 8, 64); b.rotation_euler = (.5, .4, 0); return 1.56, 0, 0
+    for i in frames(8):
+        for o in [o for o in S.objects if o.type in ("MESH", "CURVE", "EMPTY")]: bpy.data.objects.remove(o)
+        h, rz, ry = [home, body, mind, money, work, love, family, chill][i]()
+        root = link(bpy.data.objects.new("Icon", None))
+        for o in S.objects:
+            if o.type in ("MESH", "CURVE") and not o.parent: o.parent = root; o.location.z -= h / 2
+        root.location.z = 1; root.rotation_euler = (0, rad(ry), rad(rz)); render(i)
 bpy.ops.wm.save_as_mainfile(filepath=f"{out}/{what}.blend")

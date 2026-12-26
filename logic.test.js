@@ -24,6 +24,15 @@ assert.equal(L.streak({}, '2027-01-01'), 0);
 
 assert.deepEqual(L.leftovers({ '2026-12-20': { tasks: [{ t: 'старое', done: false }] }, '2026-12-25': { tasks: [{ t: 'x', done: true }, { t: 'y', done: false }] } }, '2026-12-26'), ['y']);
 assert.deepEqual([1, 2, 5, 11, 21, 112].map(n => L.plural(n, 'день', 'дня', 'дней')), ['день', 'дня', 'дней', 'дней', 'день', 'дней']);
+const W = { '2026-11': { home: 4, rest: 2 }, '2026-12': { home: 7, rest: 2, body: 0 } };
+assert.deepEqual(L.wheelNow(W, '2027-01'), W['2026-12']);                            // новый месяц продолжает прошлый
+assert.notEqual(L.wheelNow(W, '2026-12'), W['2026-12']);                             // копия: правка не меняет прошлый месяц
+assert.deepEqual(L.wheelNow({}, '2026-12'), {});
+assert.equal(L.wheelBefore(W, '2026-12').month, '2026-11');
+assert.equal(L.wheelBefore(W, '2026-11'), null);
+const st = L.wheelStats(W['2026-12']);                                               // неоценённая сфера в среднее не входит
+assert.deepEqual([st.count, st.avg, st.low[0].id, st.high[0].id], [2, 4.5, 'rest', 'home']);
+assert.equal(L.wheelStats({}).count, 0);
 const trail = require('./assets/trail.js');                                          // по точке на каждый балл, всё внутри картинки
 assert.equal(trail.length, 101);
 assert.ok(trail.every(([x, y, z]) => x > 40 && x < 920 && y > 100 && y < 1180 && z > .5 && z < 2));

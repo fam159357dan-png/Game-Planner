@@ -38,6 +38,26 @@ function leftovers(days, today) {
   const last = Object.keys(days).filter(k => k < today).sort().pop();
   return last ? days[last].tasks.filter(x => x.t.trim() && !x.done).map(x => x.t) : [];
 }
+
+// Колесо жизни. Порядок сфер = порядок иконок в assets/spheres.webp. Оценки хранятся по месяцам: { '2026-12': { home: 7 } }, 0 = не оценено
+const SPHERES = [
+  ['home', 'Дом', 'Порядок, уют, место, куда хочется возвращаться'],
+  ['body', 'Тело', 'Сон, еда, движение, самочувствие'],
+  ['mind', 'Ум', 'Учёба, книги, новые навыки, ясная голова'],
+  ['money', 'Деньги', 'Доход, запас, спокойствие за расходы'],
+  ['work', 'Работа', 'Дело по душе, рост, результат'],
+  ['love', 'Любовь', 'Близость, внимание, тепло в отношениях'],
+  ['family', 'Семья', 'Время с родными, поддержка, общие планы'],
+  ['rest', 'Отдых', 'Паузы без телефона, хобби, впечатления'],
+].map(([id, t, hint]) => ({ id, t, hint }));
+const lastMonth = (wheel, ok) => Object.keys(wheel).filter(ok).sort().pop();
+const wheelNow = (wheel, month) => ({ ...wheel[lastMonth(wheel, k => k <= month)] });     // новый месяц начинается с прошлых оценок
+const wheelBefore = (wheel, month) => { const k = lastMonth(wheel, k => k < month); return k ? { month: k, marks: wheel[k] } : null; };
+function wheelStats(marks) {
+  const rated = SPHERES.filter(s => marks[s.id] > 0), v = rated.map(s => marks[s.id]), lo = Math.min(...v), hi = Math.max(...v);
+  if (!v.length) return { count: 0, avg: 0, low: [], high: [] };
+  return { count: v.length, avg: Math.round(v.reduce((a, b) => a + b) / v.length * 10) / 10, low: rated.filter(s => marks[s.id] === lo), high: rated.filter(s => marks[s.id] === hi) };
+}
 const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
 
-if (typeof module !== 'undefined') module.exports = { WATER_GOAL, REWARD, dayKey, shiftKey, newDay, recalc, maxCoins, total, level, streak, leftovers, plural };
+if (typeof module !== 'undefined') module.exports = { WATER_GOAL, REWARD, dayKey, shiftKey, newDay, recalc, maxCoins, total, level, streak, leftovers, plural, SPHERES, wheelNow, wheelBefore, wheelStats };
