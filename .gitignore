@@ -1,0 +1,5 @@
+.claude
+.wrangler
+node_modules
+blender-scenes/*.blend*
+blender-scenes/*.mp4

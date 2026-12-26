@@ -1,0 +1,27 @@
+const assert = require('node:assert');
+const L = require('./logic.js');
+const habits = [{ id: 'a', t: 'A' }, { id: 'b', t: 'B' }];
+const day = (tasks, h, water) => L.recalc({ ...L.newDay(), tasks: [0, 1, 2].map(i => ({ t: 'дело', done: i < tasks })), h, water }, habits);
+
+assert.equal(day(0, [], 0).score, 0);
+assert.equal(day(1, [], 0).score, 20);
+assert.equal(day(3, ['a'], 8).score, 88);
+assert.deepEqual((({ score, xp, coins }) => ({ score, xp, coins }))(day(3, ['a', 'b'], 8)), { score: 100, xp: 176, coins: 64 });
+assert.equal(day(3, ['a', 'b'], 8).coins, L.maxCoins(habits));
+assert.equal(day(3, ['a', 'b'], 7).score, 98);                                   // 100 только при полном дне
+assert.deepEqual(day(0, ['a', 'удалена'], 0).h, ['a']);
+assert.equal(L.recalc({ ...L.newDay(), tasks: [{ t: ' ', done: true }], water: 0 }, habits).score, 0);   // пустое дело не считается
+assert.equal(L.recalc({ ...day(3, [], 8) }, []).score, 100);                     // без привычек 100 тоже достижимо
+
+assert.deepEqual([0, 99, 100, 299, 300, 600].map(x => L.level(x).n), [1, 1, 2, 2, 3, 4]);
+assert.deepEqual(L.level(130), { n: 2, have: 30, need: 200 });
+
+const s = v => ({ score: v });
+assert.equal(L.streak({ '2026-12-31': s(50), '2027-01-01': s(90) }, '2027-01-01'), 2);   // через Новый год
+assert.equal(L.streak({ '2026-12-30': s(70), '2026-12-31': s(70), '2027-01-01': s(10) }, '2027-01-01'), 2);
+assert.equal(L.streak({ '2026-12-29': s(70), '2026-12-31': s(70) }, '2027-01-01'), 1);
+assert.equal(L.streak({}, '2027-01-01'), 0);
+
+assert.deepEqual(L.leftovers({ '2026-12-20': { tasks: [{ t: 'старое', done: false }] }, '2026-12-25': { tasks: [{ t: 'x', done: true }, { t: 'y', done: false }] } }, '2026-12-26'), ['y']);
+assert.deepEqual([1, 2, 5, 11, 21, 112].map(n => L.plural(n, 'день', 'дня', 'дней')), ['день', 'дня', 'дней', 'дней', 'день', 'дней']);
+console.log('ok');

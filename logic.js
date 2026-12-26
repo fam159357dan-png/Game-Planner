@@ -1,0 +1,43 @@
+// Правила игры: баллы, опыт, монеты, уровни, серия. Без интерфейса, чтобы проверять отдельно: node logic.test.js
+const WATER_GOAL = 8, STREAK_MIN = 50;
+const REWARD = { task: { xp: 30, coins: 10 }, habit: { xp: 10, coins: 3 }, water: { xp: 2, coins: 1 }, full: { xp: 50, coins: 20 } };
+
+const pad = n => String(n).padStart(2, '0');
+const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;   // местная дата, не UTC
+const shiftKey = (key, days) => { const [y, m, d] = key.split('-').map(Number); return dayKey(new Date(y, m - 1, d + days)); };
+const newDay = () => ({ tasks: [0, 1, 2].map(() => ({ t: '', done: false })), h: [], water: 0, score: 0, xp: 0, coins: 0 });
+
+// Пересчитывает итоги дня. Хранятся в самом дне, поэтому правка списка привычек не меняет прошлое.
+function recalc(day, habits) {
+  day.h = day.h.filter(id => habits.some(x => x.id === id));
+  const tasks = day.tasks.filter(x => x.t.trim() && x.done).length, hab = day.h.length;
+  const parts = [[60, tasks / 3], [15, day.water / WATER_GOAL]];
+  if (habits.length) parts.push([25, hab / habits.length]);
+  day.score = Math.round(parts.reduce((s, [w, k]) => s + w * k, 0) / parts.reduce((s, [w]) => s + w, 0) * 100);
+  const full = day.score === 100 ? 1 : 0;
+  for (const k of ['xp', 'coins']) day[k] = tasks * REWARD.task[k] + hab * REWARD.habit[k] + day.water * REWARD.water[k] + full * REWARD.full[k];
+  return day;
+}
+const maxCoins = habits => 3 * REWARD.task.coins + habits.length * REWARD.habit.coins + WATER_GOAL * REWARD.water.coins + REWARD.full.coins;
+const total = (days, k) => Object.values(days).reduce((s, d) => s + d[k], 0);
+
+// Уровень n начинается с 50·n·(n−1) опыта: 0, 100, 300, 600…
+function level(xp) {
+  const n = Math.floor((1 + Math.sqrt(1 + xp / 12.5)) / 2), from = 50 * n * (n - 1);
+  return { n, have: xp - from, need: 100 * n };
+}
+// Дни подряд с баллом от 50. Сегодняшний день серию не обрывает, пока не закончился.
+function streak(days, today) {
+  const ok = k => days[k]?.score >= STREAK_MIN;
+  let k = ok(today) ? today : shiftKey(today, -1), n = 0;
+  while (ok(k)) { n++; k = shiftKey(k, -1); }
+  return n;
+}
+// Незакрытые дела последнего прошлого дня
+function leftovers(days, today) {
+  const last = Object.keys(days).filter(k => k < today).sort().pop();
+  return last ? days[last].tasks.filter(x => x.t.trim() && !x.done).map(x => x.t) : [];
+}
+const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
+
+if (typeof module !== 'undefined') module.exports = { WATER_GOAL, REWARD, dayKey, shiftKey, newDay, recalc, maxCoins, total, level, streak, leftovers, plural };
