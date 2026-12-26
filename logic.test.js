@@ -24,4 +24,7 @@ assert.equal(L.streak({}, '2027-01-01'), 0);
 
 assert.deepEqual(L.leftovers({ '2026-12-20': { tasks: [{ t: 'старое', done: false }] }, '2026-12-25': { tasks: [{ t: 'x', done: true }, { t: 'y', done: false }] } }, '2026-12-26'), ['y']);
 assert.deepEqual([1, 2, 5, 11, 21, 112].map(n => L.plural(n, 'день', 'дня', 'дней')), ['день', 'дня', 'дней', 'дней', 'день', 'дней']);
+const trail = require('./assets/trail.js');                                          // по точке на каждый балл, всё внутри картинки
+assert.equal(trail.length, 101);
+assert.ok(trail.every(([x, y, z]) => x > 40 && x < 920 && y > 100 && y < 1180 && z > .5 && z < 2));
 console.log('ok');

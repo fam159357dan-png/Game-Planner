@@ -37,18 +37,27 @@ h1 { font-size: clamp(30px, 4.2vw, 50px); font-weight: 750; line-height: 1.06; l
 .bar { height: 10px; border-radius: 9px; background: rgba(20, 17, 46, .5); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, var(--ember-deep), var(--ember)); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
 
-main { display: grid; grid-template-columns: 1.05fr 1fr 1fr; grid-template-areas: "score water coins" "tasks tasks habits"; gap: var(--gap); align-content: center; }
+main { display: grid; grid-template-columns: 1.16fr 1fr 1fr; grid-template-areas: "peak water coins" "peak tasks habits"; gap: var(--gap); align-content: center; }
 .card { position: relative; border-radius: var(--r); padding: 22px 24px; background: linear-gradient(155deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .02) 55%), var(--glass); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 22px 50px -24px rgba(12, 9, 34, .85); -webkit-backdrop-filter: blur(20px) saturate(1.25); backdrop-filter: blur(20px) saturate(1.25); min-width: 0; }
 
-.score { grid-area: score; display: flex; align-items: center; gap: 24px; }
-.ring { position: relative; width: min(232px, 60vw); aspect-ratio: 1; flex: none; display: grid; place-items: center; }
+.peak { grid-area: peak; align-self: start; position: sticky; top: 20px; aspect-ratio: 3 / 4; padding: 0; overflow: hidden; background: #2b2247 url(assets/trail.webp) center / cover no-repeat border-box; }
+.climb { position: absolute; inset: 0; width: 100%; height: 100%; }
+.climb polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#way { stroke: rgba(255, 226, 196, .4); stroke-width: 5; stroke-dasharray: 1 15; }
+#lit { stroke: var(--ember); stroke-width: 8; filter: drop-shadow(0 0 9px rgba(255, 140, 50, .95)); }
+#dots circle { fill: rgba(43, 28, 52, .8); stroke: var(--ember); stroke-width: 6; transition: fill .3s, stroke .3s; }
+#dots .on { fill: var(--ember); stroke: #ffe2c2; filter: drop-shadow(0 0 13px rgba(255, 140, 50, 1)); }
+#dots .next { animation: call 1.8s ease-in-out infinite; }
+@keyframes call { 50% { stroke-width: 13; stroke: var(--ember); } }
+.ring { position: absolute; top: 18px; left: 18px; width: 122px; aspect-ratio: 1; display: grid; place-items: center; }
 .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
-.ring circle { fill: rgba(27, 24, 56, .46); stroke: rgba(255, 255, 255, .2); stroke-width: 13; }
+.ring circle { fill: rgba(27, 24, 56, .6); stroke: rgba(255, 255, 255, .22); stroke-width: 17; }
 .ring circle + circle { fill: none; stroke: url(#fire); stroke-linecap: round; stroke-dasharray: 0 1000; filter: drop-shadow(0 0 9px rgba(255, 140, 50, .75)); transition: stroke-dasharray .8s cubic-bezier(.2, .8, .2, 1); }
 .ring p { position: relative; text-align: center; line-height: 1; }
-.ring strong { display: block; font-size: 82px; font-weight: 750; letter-spacing: -.05em; }
-.parts { list-style: none; padding: 0; display: grid; gap: 12px; text-shadow: 0 1px 12px rgba(20, 17, 46, .8); }
-.parts b { display: block; font-size: 21px; line-height: 1.15; }
+.ring strong { display: block; font-size: 42px; font-weight: 750; letter-spacing: -.05em; }
+.ring .soft { font-size: 13px; }
+.parts { position: absolute; inset: auto 0 0; list-style: none; padding: 46px 22px 18px; display: flex; justify-content: space-between; background: linear-gradient(transparent, rgba(22, 17, 46, .88) 62%); }
+.parts b { display: block; font-size: 19px; line-height: 1.15; }
 
 .model { display: grid; grid-template-columns: 1fr 148px; min-height: 226px; }
 .model > div { display: flex; flex-direction: column; align-items: flex-start; }
@@ -66,7 +75,7 @@ main { display: grid; grid-template-columns: 1.05fr 1fr 1fr; grid-template-areas
 .rows { list-style: none; padding: 0; }
 .rows li { display: flex; align-items: center; gap: 14px; min-height: 54px; }
 .rows li + li { border-top: 1px solid rgba(255, 255, 255, .1); }
-.tasks .rows li { min-height: 62px; font-size: 21px; }
+.tasks .rows li { min-height: 62px; font-size: 18px; }
 input[type=checkbox] { appearance: none; width: 32px; height: 32px; flex: none; border-radius: 50%; cursor: pointer; display: grid; place-items: center; background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, .38), rgba(255, 255, 255, .06) 60%); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .38); transition: transform .3s cubic-bezier(.3, 1.8, .5, 1); }
 input[type=checkbox]:checked { background: radial-gradient(circle at 35% 28%, #ffd09a, var(--ember) 45%, var(--ember-deep)); box-shadow: 0 0 18px rgba(255, 140, 50, .55); transform: scale(1.06); }
 input[type=checkbox]:checked::after { content: ""; width: 8px; height: 14px; margin-top: -3px; border: solid #2a1503; border-width: 0 3px 3px 0; transform: rotate(42deg); }
@@ -86,17 +95,16 @@ input[type=text]::placeholder { color: var(--soft); opacity: .85; }
 #sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
 
 @media (max-width: 1080px) {
-  main { grid-template-columns: 1fr 1fr; grid-template-areas: "score score" "tasks tasks" "water coins" "habits habits"; align-content: start; row-gap: 22px; }
-  .score { justify-content: center; }
+  main { grid-template-columns: 1fr 1fr; grid-template-areas: "peak tasks" "peak habits" "water coins"; align-content: start; row-gap: 22px; }
   .water, .coins { margin-top: 18px; }
 }
 @media (max-width: 640px) {
   .app { padding-inline: 16px; gap: 22px; }
   header { flex-direction: column; align-items: stretch; gap: 16px; }
   .rank { width: auto; }
-  .score { gap: 20px; } .ring { width: 188px; } .ring strong { font-size: 66px; } .parts b { font-size: 18px; }
+  .peak { position: relative; top: 0; } .ring { width: 104px; top: 14px; left: 14px; } .ring strong { font-size: 36px; }
   .card { padding: 18px; }
-  main { column-gap: 12px; }
+  main { column-gap: 12px; grid-template-areas: "peak peak" "tasks tasks" "water coins" "habits habits"; }
   .model { display: flex; flex-direction: column-reverse; min-height: 0; }
   .model canvas { align-self: center; width: 148px; height: 185px; margin: -44px 0 0; }
   .model > div { flex: 1; } .big { font-size: 40px; margin-top: 6px; }
@@ -121,7 +129,11 @@ input[type=text]::placeholder { color: var(--soft); opacity: .85; }
   </header>
 
   <main>
-    <section class="score" aria-label="Балл дня">
+    <section class="card peak" aria-label="Подъём за сегодня">
+      <svg class="climb" viewBox="0 0 960 1280" preserveAspectRatio="xMidYMid slice" role="img" id="climb">
+        <polyline id="way"/><polyline id="lit"/><g id="dots"/>
+        <g id="man"><ellipse rx="42" ry="10" fill="#140e26" opacity=".5"/><svg id="pose" x="-92" y="-205.6" width="184" height="230" viewBox="0 0 240 300"><image href="assets/climber.webp" width="1680" height="600"/></svg></g>
+      </svg>
       <div class="ring">
         <svg viewBox="0 0 232 232" aria-hidden="true">
           <defs><linearGradient id="fire" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd09a"/><stop offset=".5" stop-color="#ffa24a"/><stop offset="1" stop-color="#f0701c"/></linearGradient></defs>
@@ -167,6 +179,7 @@ input[type=text]::placeholder { color: var(--soft); opacity: .85; }
 <canvas id="sky" aria-hidden="true"></canvas>
 
 <script src="logic.js"></script>
+<script src="assets/trail.js"></script>
 <script>
 const $ = id => document.getElementById(id), KEY = 'planner-v1';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -214,6 +227,38 @@ function sprite(id, src, cols, last) {
 }
 const glass = sprite('glass', 'assets/glass.webp', 5, 24), stack = sprite('stack', 'assets/coins.webp', 7, 36);
 
+/* Подъём: место на тропе = балл дня. Человечек идёт к новому баллу, когда гора видна на экране */
+const climb = (() => {
+  const xy = a => a.map(p => p[0] + ',' + p[1]).join(' '), svg = $('climb'), dots = [];
+  $('way').setAttribute('points', xy(TRAIL));
+  for (let k = 10; k <= 100; k += 10) {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'), [x, y, z] = TRAIL[k];
+    c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 15 * z); $('dots').append(c); dots.push(c);
+  }
+  let at = null, from = 0, to = 0, t0 = 0, raf = 0, seen = true, face = 1;
+  const put = moving => {
+    const i = Math.min(99, Math.floor(at)), k = at - i, p = TRAIL[i].map((v, n) => v + (TRAIL[i + 1][n] - v) * k), dir = to < at ? -1 : 1;
+    face = at === 100 ? 1 : Math.sign(TRAIL[i + 1][0] - TRAIL[i][0]) * (moving ? dir : 1) || face;   // стоит всегда лицом вверх по тропе
+    const f = moving ? Math.floor(performance.now() / 65) % 12 : at === 100 ? 13 : 12;
+    $('man').setAttribute('transform', `translate(${p[0]} ${p[1]}) scale(${p[2] * face} ${p[2]})`);
+    $('pose').setAttribute('viewBox', `${f % 7 * 240} ${Math.floor(f / 7) * 300} 240 300`);
+    $('lit').setAttribute('points', at ? xy([...TRAIL.slice(0, i + 1), p]) : '');
+    dots.forEach((c, n) => c.setAttribute('class', at >= n * 10 + 10 ? 'on' : at >= n * 10 ? 'next' : ''));
+  };
+  const step = t => {
+    const k = Math.min(1, Math.max(0, (t - t0) / Math.min(6500, 700 + Math.abs(to - from) * 110)));
+    at = k === 1 ? to : from + (to - from) * k; put(k < 1); raf = k < 1 ? requestAnimationFrame(step) : 0;
+  };
+  const go = () => {
+    cancelAnimationFrame(raf); raf = 0;
+    if (at === null || calm.matches || document.hidden) { at = to; put(false); }
+    else if (at !== to && seen) { from = at; t0 = performance.now(); raf = requestAnimationFrame(step); }
+    else put(false);
+  };
+  new IntersectionObserver(([e]) => { if (seen !== (seen = e.isIntersecting)) go(); }, { threshold: .35 }).observe(svg);
+  return n => { svg.setAttribute('aria-label', `Гора: пройдено ${n} из 100, горит ${Math.floor(n / 10)} из 10 точек`); if (n !== to || at === null) { to = n; go(); } };
+})();
+
 let shown = 0, tick;
 function count(to) {
   cancelAnimationFrame(tick);
@@ -251,7 +296,7 @@ function render() {
   $('lvl').textContent = `Уровень ${xp.n}`; $('streak').textContent = run ? `${run} ${plural(run, 'день', 'дня', 'дней')} подряд` : 'Серия: от 50 баллов';
   $('xp').textContent = `${xp.have} из ${xp.need} опыта`; $('xpbar').firstElementChild.style.width = xp.have / xp.need * 100 + '%';
   $('xpbar').setAttribute('aria-valuemax', xp.need); $('xpbar').setAttribute('aria-valuenow', xp.have);
-  $('arc').style.strokeDasharray = `${d.score / 100 * 666} 1000`; $('arc').style.opacity = d.score ? 1 : 0; count(d.score);
+  $('arc').style.strokeDasharray = `${d.score / 100 * 666} 1000`; $('arc').style.opacity = d.score ? 1 : 0; count(d.score); climb(d.score);
   $('parts').innerHTML = [['Дела', done, 3], ['Привычки', d.h.length, state.habits.length], ['Вода', d.water, WATER_GOAL]].map(([n, a, b]) => `<li><span class="soft">${n}</span><b>${a} из ${b}</b></li>`).join('');
 
   $('water').textContent = d.water; $('waterNote').textContent = d.water >= WATER_GOAL ? 'Норма выполнена' : `из ${WATER_GOAL} стаканов`;
