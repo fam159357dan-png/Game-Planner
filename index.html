@@ -33,7 +33,7 @@ h1 { font-size: clamp(30px, 4.2vw, 50px); font-weight: 750; line-height: 1.06; l
 .date::first-letter { text-transform: uppercase; }
 .rank { width: 280px; flex: none; }
 .rank div:first-child { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-.rank b { font-size: 19px; font-weight: 700; }
+.rank b { font-size: 19px; font-weight: 700; white-space: nowrap; }
 .bar { height: 10px; border-radius: 9px; background: rgba(20, 17, 46, .5); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, var(--ember-deep), var(--ember)); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
 
@@ -248,7 +248,7 @@ function render() {
   const d = day(), done = d.tasks.filter(x => x.done).length, xp = level(total(state.days, 'xp')), run = streak(state.days, today);
   $('date').textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
   $('mood').textContent = d.score === 100 ? 'Вершина взята' : d.score >= 70 ? 'Вершина рядом' : d.score >= 40 ? 'Половина подъёма' : d.score > 0 ? 'Подъём начался' : 'Вы у подножия';
-  $('lvl').textContent = `Уровень ${xp.n}`; $('streak').textContent = run ? `${run} ${plural(run, 'день', 'дня', 'дней')} подряд` : 'Серия начнётся с 50 баллов';
+  $('lvl').textContent = `Уровень ${xp.n}`; $('streak').textContent = run ? `${run} ${plural(run, 'день', 'дня', 'дней')} подряд` : 'Серия: от 50 баллов';
   $('xp').textContent = `${xp.have} из ${xp.need} опыта`; $('xpbar').firstElementChild.style.width = xp.have / xp.need * 100 + '%';
   $('xpbar').setAttribute('aria-valuemax', xp.need); $('xpbar').setAttribute('aria-valuenow', xp.have);
   $('arc').style.strokeDasharray = `${d.score / 100 * 666} 1000`; $('arc').style.opacity = d.score ? 1 : 0; count(d.score);
