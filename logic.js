@@ -58,6 +58,14 @@ function wheelStats(marks) {
   if (!v.length) return { count: 0, avg: 0, low: [], high: [] };
   return { count: v.length, avg: Math.round(v.reduce((a, b) => a + b) / v.length * 10) / 10, low: rated.filter(s => marks[s.id] === lo), high: rated.filter(s => marks[s.id] === hi) };
 }
+// Цели на год: { '2027': [{ id, t, s: сфера, n: сколько нужно, k: сколько сделано }] }
+function yearPart(year, today) {                       // какая часть года прошла на утро этого дня
+  const utc = k => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+  const from = utc(year + '-01-01'), len = utc(+year + 1 + '-01-01') - from, gone = utc(today) - from;
+  return { len, gone: Math.min(len, Math.max(0, gone)), before: Math.max(0, -gone), part: Math.min(1, Math.max(0, gone / len)) };
+}
+const goalYears = (goals, now) => [...new Set([...Object.keys(goals).filter(y => goals[y].length), String(now), String(+now + 1)])].sort();
+const amount = (v, max = 999) => Math.min(max, Math.max(1, Math.round(+v) || 1));
 const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
 
-if (typeof module !== 'undefined') module.exports = { WATER_GOAL, REWARD, dayKey, shiftKey, newDay, recalc, maxCoins, total, level, streak, leftovers, plural, SPHERES, wheelNow, wheelBefore, wheelStats };
+if (typeof module !== 'undefined') module.exports = { WATER_GOAL, REWARD, dayKey, shiftKey, newDay, recalc, maxCoins, total, level, streak, leftovers, plural, SPHERES, wheelNow, wheelBefore, wheelStats, yearPart, goalYears, amount };

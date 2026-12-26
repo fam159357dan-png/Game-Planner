@@ -33,6 +33,11 @@ assert.equal(L.wheelBefore(W, '2026-11'), null);
 const st = L.wheelStats(W['2026-12']);                                               // неоценённая сфера в среднее не входит
 assert.deepEqual([st.count, st.avg, st.low[0].id, st.high[0].id], [2, 4.5, 'rest', 'home']);
 assert.equal(L.wheelStats({}).count, 0);
+assert.deepEqual(L.yearPart('2026', '2026-12-26'), { len: 365, gone: 359, before: 0, part: 359 / 365 });
+assert.deepEqual(L.yearPart('2027', '2026-12-26'), { len: 365, gone: 0, before: 6, part: 0 });
+assert.deepEqual([L.yearPart('2028', '2028-12-31').gone, L.yearPart('2026', '2027-02-01').part], [365, 1]);   // високосный и прошедший год
+assert.deepEqual(L.goalYears({ '2025': [{}], '2024': [] }, 2026), ['2025', '2026', '2027']);
+assert.deepEqual(['12', '', '-3', '5000', '2.6'].map(v => L.amount(v)), [12, 1, 1, 999, 3]);
 const trail = require('./assets/trail.js');                                          // по точке на каждый балл, всё внутри картинки
 assert.equal(trail.length, 101);
 assert.ok(trail.every(([x, y, z]) => x > 40 && x < 920 && y > 100 && y < 1180 && z > .5 && z < 2));
